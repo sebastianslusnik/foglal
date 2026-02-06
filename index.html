@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Időpontfoglalás</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap');
+:root{--c1:#F3E9DC;--c2:#C08552;--c3:#5E3023;--c4:#895737;--c5:#d7c1a4;--c6:#cdad99;--c7:#e9ddcc;--ink:#382218}
+*{box-sizing:border-box}
+::placeholder {
+  color: #5E3023;
+  opacity: 1;
+}
+/* width */
+::-webkit-scrollbar {
+  width: 0px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #888;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+::-ms-input-placeholder { /* Edge 12 -18 */
+  color: #5E3023;
+}
+*{
+  box-sizing:border-box;
+  font-family: "Merriweather", serif !important;
+  }
+html,body{height:100%}
+body{margin:0;background: var(--c1);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--ink)}
+.container{max-width:760px;margin:0 auto;padding:16px 16px 32px}
+.header{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px 0}
+.title{font-weight:800;font-size:20px;color:var(--c3)}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--c7);border:1px solid var(--c6);color:var(--c4);font-size:12px}
+.step{display:none}
+.step.active{display:block;animation:fade .15s ease-out}
+@keyframes fade{from{opacity:.6;transform:translateY(2px)}to{opacity:1;transform:none}}
+.card{background:rgba(255,255,255,.7);border:1px solid var(--c6);border-radius:14px;padding:14px}
+.hint{color:#6b4a3b}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(180deg,var(--c2),var(--c4));color:#fff;font-weight:700;font-size:16px}
+.btn.secondary{background:linear-gradient(180deg,var(--c5),var(--c6));color:var(--c3)}
+.btn.ghost{background:transparent;border:1px solid var(--c3);color:var(--c3)}
+.actions{display:flex;gap:10px;margin-top:12px}
+.grid{display:grid;gap:12px}
+.services{display:grid;gap:10px}
+.service-card{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--c7);border:1px solid var(--c6);cursor:pointer;transition:transform .06s ease}
+.service-card:active{transform:scale(.99)}
+.service-card .meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.service-card .name{font-weight:800;color:var(--c3);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.service-card .sub{font-size:13px;color:#7a5b48}
+.service-card .select-flag{padding:8px 10px;border-radius:10px;border:1px solid var(--c6);background:#fff;color:var(--c3);font-weight:700;font-size:14px}
+.service-card.selected{background:var(--c5);border-color:var(--c2);box-shadow:0 0 0 2px color-mix(in oklab,var(--c2),transparent 70%) inset}
+.service-card.selected .select-flag{border-color:var(--c2);background:color-mix(in oklab,#fff,var(--c5) 25%);color:var(--c3)}
+.calendar-wrap{display:grid;gap:10px}
+.cal-header{display:flex;align-items:center;justify-content:space-between}
+.cal-header .nav{display:flex;gap:6px}
+.cal-header button{padding:8px 10px;border-radius:10px;border:1px solid var(--c6);background:#fff;color:var(--c3)}
+.month-label{font-weight:800;color:var(--c3)}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.weekdays div{font-size:12px;text-align:center;color:#7a5b48}
+.day{aspect-ratio:1/1;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--c6);color:var(--c3);font-weight:700}
+.day.muted{opacity:.35}
+.day.disabled{opacity:.45;pointer-events:none}
+.day.selected{outline:2px solid var(--c2);background:var(--c5)}
+.time-slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{padding:8px 10px;border-radius:10px;border:1px solid var(--c6);background:#fff;color:var(--c3);font-weight:700;font-size:14px}
+.slot.unavailable{opacity:.35;text-decoration:line-through}
+.slot.selected{outline:2px solid var(--c2);background:var(--c5)}
+.inputs{display:grid;gap:10px}
+.inputs input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--c6);background:#fff;color:var(--c3);font-size:16px}
+.row{display:flex;gap:10px}
+@media(max-width:520px){.row{flex-direction:column}}
+.summary{line-height:1.5;color:#4f372c}
+.err{margin-top:8px;color:#8b2a1d}
+.ok{margin-top:8px;color:#2b6b3b}
+.hidden{display:none}
+.small{font-size:12px;color:#7a5b48}
+  #startBtn {
+    position: fixed;
+    width: -webkit-fill-available;
+    bottom: 0;
+    background: var(--c3);
+    color: var(--c1);
+    left: 0;
+    margin: 50px;
+    height: 60px;
+    font-size: 20px;
+  }
+  .bottomfix {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: -webkit-fill-available;
+    margin: 50px;
+  }
+  .bottombtn {
+    height: 60px;
+    font-size: 20px;    
+  }
+  .btn.secondary.bottombtn {
+    background: var(--c3);
+    color: var(--c1);
+  }
+  #todayBtn {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<div class="title"></div>
+<div id="tzLabel" class="badge" style="display:none;"></div>
+</div>
+
+<div id="step1" class="step active">
+<button class="btn" id="startBtn">Kezdés</button>
+</div>
+
+<div id="step2" class="step">
+<div class="card grid">
+<div class="hint">Válasszon szolgáltatást</div>
+<div id="services" class="services"></div>
+<div class="actions bottomfix">
+<button class="btn ghost bottombtn" id="back2">Vissza</button>
+<button class="btn secondary bottombtn" id="next2" disabled>Tovább</button>
+</div>
+<div id="svcErr" class="err hidden"></div>
+</div>
+</div>
+
+<div id="step3" class="step">
+<div class="card grid">
+<div class="calendar-wrap">
+<div class="cal-header">
+<button class="btn ghost" id="todayBtn">Ma</button>
+<div class="month-label" id="monthLabel"></div>
+<div class="nav">
+<button id="prevMonth">‹</button>
+<button id="nextMonth">›</button>
+</div>
+</div>
+<div class="weekdays" id="weekdays"></div>
+<div class="days" id="days"></div>
+</div>
+<div>
+<div class="hint">Elérhető időpontok</div>
+<div id="timeSlots" class="time-slots"></div>
+</div>
+<div class="actions bottomfix">
+<button class="btn ghost bottombtn" id="back3">Vissza</button>
+<button class="btn secondary bottombtn" id="next3" disabled>Tovább</button>
+</div>
+<div id="dtErr" class="err hidden"></div>
+</div>
+</div>
+
+<div id="step4" class="step">
+<div class="card grid">
+<div class="summary" id="recap"></div>
+<div class="inputs">
+<input id="name" placeholder="Név">
+<div class="row">
+<input id="phone" placeholder="Telefonszám">
+<input id="email" placeholder="Email (opcionális)">
+</div>
+</div>
+<div class="actions bottomfix">
+<button class="btn ghost bottombtn" id="back4">Vissza</button>
+<button class="btn secondary bottombtn" id="confirmBtn">Megerősítés</button>
+</div>
+<div id="saveMsg" class="ok hidden"></div>
+<div id="saveErr" class="err hidden"></div>
+</div>
+</div>
+
+<div id="step5" class="step">
+<div class="card grid">
+<div class="summary" id="finalSummary"></div>
+<button class="btn" id="finishBtn">Kész</button>
+<div class="small">Teszt környezet</div>
+</div>
+</div>
+</div>
+
+<script>
+// *** JavaScript translations only for user-facing text ***
+
+const BINS={services:"698449e9d0ea881f40a2541f",hours:"6985ea07ae596e708f15fdc5",appointments:"698449d743b1c97be966e8ce",customers:"69844befae596e708f12c39b"}
+const MASTER_KEY="$2a$10$LitFnKme7gkjI/1sQi1GZOqoCXWxUPTCLAKFCjRfR5WccGOzO/hx6"
+const ACCESS_KEY="$2a$10$kRkpn5Aju0/avKQUfbwtMe5Wd7XzzN5ub/C2Lt/f52MqLRm7jm/Yy"
+let timezone="Europe/Budapest"
+let viewYear,viewMonth
+let services=[],hours=null,appointments=[],customers=[]
+let selectedService=null,selectedDate=null,selectedTime=null
+
+function headersJSON(write){const h={"X-Master-Key":MASTER_KEY,"X-Access-Key":ACCESS_KEY};if(write)h["Content-Type"]="application/json";return h}
+async function getLatest(binId){const r=await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`,{headers:headersJSON(false)});if(!r.ok)throw new Error("Fetch failed");const j=await r.json();return j.record}
+async function putBin(binId,record){const r=await fetch(`https://api.jsonbin.io/v3/b/${binId}`,{method:"PUT",headers:headersJSON(true),body:JSON.stringify(record)});if(!r.ok)throw new Error("Save failed");const j=await r.json();return j.record}
+
+function setStep(n){document.querySelectorAll(".step").forEach(s=>s.classList.remove("active"));document.getElementById(`step${n}`).classList.add("active")}
+document.getElementById("startBtn").onclick=()=>setStep(2)
+document.getElementById("back2").onclick=()=>setStep(1)
+document.getElementById("back3").onclick=()=>setStep(2)
+document.getElementById("back4").onclick=()=>setStep(3)
+document.getElementById("finishBtn").onclick=()=>location.reload()
+
+function monthLabel(y,m,loc){const d=new Date(Date.UTC(y,m,1));return d.toLocaleString(loc||"hu-HU",{month:"long",year:"numeric"})}
+function ymdInTZ(date,tz){const p=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const y=p.find(x=>x.type==="year").value;const m=p.find(x=>x.type==="month").value;const d=p.find(x=>x.type==="day").value;return `${y}-${m}-${d}`}
+function hm(minutes){const H=String(Math.floor(minutes/60)).padStart(2,"0");const M=String(minutes%60).padStart(2,"0");return `${H}:${M}`}
+function toMin(hmStr){const [H,M]=hmStr.split(":").map(Number);return H*60+M}
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=(t.getUTCDay()||7);t.setUTCDate(t.getUTCDate()+4-day);const yearStart=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil((((t-yearStart)/86400000)+1)/7)}
+function weekdayIdx(d){return d.getDay()}
+function weekdayName(d){return["sunday","monday","tuesday","wednesday","thursday","friday","saturday"][weekdayIdx(d)]}
+
+function renderServices(){
+const wrap=document.getElementById("services");wrap.innerHTML=""
+services.forEach(s=>{
+const card=document.createElement("div")
+card.className="service-card"
+card.innerHTML=`<div class="meta"><div class="name" title="${s.name}">${s.name}</div><div class="sub">${Number(s.price).toLocaleString("hu-HU")} Ft • ${s.duration} perc</div></div><div class="select-flag">Kiválaszt</div>`
+card.onclick=()=>{
+document.querySelectorAll(".service-card").forEach(x=>x.classList.remove("selected"))
+card.classList.add("selected")
+selectedService=s
+document.getElementById("next2").disabled=false
+document.getElementById("svcErr").classList.add("hidden")
+}
+wrap.appendChild(card)
+})
+document.getElementById("next2").onclick=()=>{if(!selectedService){const e=document.getElementById("svcErr");e.textContent="Kérjük, válasszon szolgáltatást";e.classList.remove("hidden");return}setStep(3)}
+}
+
+function initCalendar(){
+const now=new Date()
+viewYear=now.getFullYear()
+viewMonth=now.getMonth()
+document.getElementById("weekdays").innerHTML=["H","K","Sze","Cs","P","Szo","V"].map(d=>`<div>${d}</div>`).join("")
+document.getElementById("prevMonth").onclick=()=>{if(viewMonth===0){viewMonth=11;viewYear--}else viewMonth--;renderCalendar()}
+document.getElementById("nextMonth").onclick=()=>{if(viewMonth===11){viewMonth=0;viewYear++}else viewMonth++;renderCalendar()}
+document.getElementById("todayBtn").onclick=()=>{const t=new Date();viewYear=t.getFullYear();viewMonth=t.getMonth();renderCalendar()}
+renderCalendar()
+}
+
+function renderCalendar(){
+document.getElementById("monthLabel").textContent=monthLabel(viewYear,viewMonth,undefined)
+const daysDiv=document.getElementById("days");daysDiv.innerHTML=""
+const first=new Date(viewYear,viewMonth,1)
+let startOffset=(first.getDay()+6)%7
+for(let i=0;i<startOffset;i++){const ph=document.createElement("div");ph.className="day muted";daysDiv.appendChild(ph)}
+const daysInMonth=new Date(viewYear,viewMonth+1,0).getDate()
+const today=new Date();today.setHours(0,0,0,0)
+for(let d=1;d<=daysInMonth;d++){
+const date=new Date(viewYear,viewMonth,d);date.setHours(0,0,0,0)
+const btn=document.createElement("div");btn.className="day";btn.textContent=String(d)
+const hasHours=hasOpening(date)
+if(date<today||!hasHours)btn.classList.add("disabled")
+if(selectedDate&&date.getTime()===selectedDate.getTime())btn.classList.add("selected")
+btn.onclick=()=>{if(btn.classList.contains("disabled"))return;selectedDate=new Date(date.getTime());Array.from(document.querySelectorAll(".day")).forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");renderTimeSlots()}
+daysDiv.appendChild(btn)
+}
+document.getElementById("timeSlots").innerHTML=""
+document.getElementById("next3").disabled=true
+}
+
+function hasOpening(date){
+const wd=weekdayName(date)
+let ranges=(hours.regular_hours&&hours.regular_hours[wd])?hours.regular_hours[wd]:[]
+if(hours.conditional_hours&&hours.conditional_hours.length){hours.conditional_hours.forEach(rule=>{
+if(rule.condition&&rule.condition.day===wd){
+let ok=true
+if(rule.condition.week_parity){const parity=(isoWeek(date)%2===0)?"even":"odd";ok=parity===rule.condition.week_parity}
+if(ok)ranges=rule.hours
+}
+})}
+return Array.isArray(ranges)&&ranges.length>0
+}
+
+function getRangesForDate(date){
+const wd=weekdayName(date)
+let ranges=(hours.regular_hours&&hours.regular_hours[wd])?hours.regular_hours[wd]:[]
+if(hours.conditional_hours&&hours.conditional_hours.length){hours.conditional_hours.forEach(rule=>{
+if(rule.condition&&rule.condition.day===wd){
+let ok=true
+if(rule.condition.week_parity){const parity=(isoWeek(date)%2===0)?"even":"odd";ok=parity===rule.condition.week_parity}
+if(ok)ranges=rule.hours
+}
+})}
+return ranges.map(r=>({start:toMin(r.start),end:toMin(r.end)}))
+}
+
+function buildBlockedIntervals(date){
+const ymd=ymdInTZ(date,timezone)
+const sameDay=appointments.filter(a=>(a.date||"").slice(0,10)===ymd)
+const byStart=[]
+sameDay.forEach(a=>{
+const t=(a.date||"").slice(11,16)
+const start=toMin(t)
+const svc=services.find(s=>String(s.id)===String(a.serviceId))
+const dur=svc?Number(svc.duration):60
+byStart.push([start,start+dur])
+})
+byStart.sort((x,y)=>x[0]-y[0])
+const merged=[]
+for(const iv of byStart){if(!merged.length||iv[0]>merged[merged.length-1][1])merged.push(iv);else merged[merged.length-1][1]=Math.max(merged[merged.length-1][1],iv[1])}
+return merged
+}
+
+function isOverlapping(start,duration,blocked){
+const end=start+duration
+for(const [b0,b1] of blocked){if(start<b1&&end>b0)return true}
+return false
+}
+
+function renderTimeSlots(){
+const wrap=document.getElementById("timeSlots");wrap.innerHTML=""
+if(!selectedService||!selectedDate)return
+const ranges=getRangesForDate(selectedDate)
+const blocked=buildBlockedIntervals(selectedDate)
+const dur=Number(selectedService.duration)||60
+const slots=[]
+ranges.forEach(r=>{
+for(let m=r.start;m+dur<=r.end;m+=30){slots.push(m)}
+})
+const ymd=ymdInTZ(selectedDate,timezone)
+const existing=appointments.map(a=>a.date)
+slots.forEach(m=>{
+const t=hm(m)
+const full=`${ymd}T${t}`
+const unavailable=isOverlapping(m,dur,blocked)||existing.includes(full)
+const b=document.createElement("button")
+b.className="slot"+(unavailable?" unavailable":"")
+b.textContent=t
+if(!unavailable){
+b.onclick=()=>{selectedTime=t;document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");document.getElementById("next3").disabled=false;document.getElementById("dtErr").classList.add("hidden")}
+}
+wrap.appendChild(b)
+})
+document.getElementById("next3").onclick=()=>{if(!selectedDate||!selectedTime){const e=document.getElementById("dtErr");e.textContent="Kérjük, válasszon dátumot és időpontot";e.classList.remove("hidden");return}updateRecap();setStep(4)}
+}
+
+function updateRecap(){
+const ymd=ymdInTZ(selectedDate,timezone)
+const whenLabel=new Date(`${ymd}T${selectedTime}:00`).toLocaleString("hu-HU",{weekday:"short",year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})
+document.getElementById("recap").innerHTML=`<div><strong>Szolgáltatás:</strong> ${selectedService.name}</div><div><strong>Időtartam:</strong> ${selectedService.duration} perc</div><div><strong>Ár:</strong> ${Number(selectedService.price).toLocaleString("hu-HU")} Ft</div><div><strong>Dátum és idő:</strong> ${whenLabel} (${timezone})</div>`
+}
+
+async function bootstrap(force){
+services=await getLatest(BINS.services)
+hours=await getLatest(BINS.hours)
+appointments=await getLatest(BINS.appointments)
+customers=await getLatest(BINS.customers)
+if(hours&&hours.timezone)timezone=hours.timezone
+document.getElementById("tzLabel").textContent=timezone
+renderServices()
+initCalendar()
+}
+
+document.getElementById("confirmBtn").onclick=async()=>{
+const name=document.getElementById("name").value.trim()
+const phone=document.getElementById("phone").value.trim()
+const email=document.getElementById("email").value.trim()
+const saveErr=document.getElementById("saveErr"),saveMsg=document.getElementById("saveMsg")
+saveErr.classList.add("hidden");saveMsg.classList.add("hidden")
+if(!name||!phone){saveErr.textContent="Kérjük, adja meg a nevét és a telefonszámát";saveErr.classList.remove("hidden");return}
+try{
+const latestCustomers=await getLatest(BINS.customers)
+const latestAppointments=await getLatest(BINS.appointments)
+customers=Array.isArray(latestCustomers)?latestCustomers:[]
+appointments=Array.isArray(latestAppointments)?latestAppointments:[]
+let existing=customers.find(c=>String(c.phone)===String(phone))||customers.find(c=>c.name===name&&String(c.phone)===String(phone))
+let customerId=existing?existing.id:(Date.now())
+if(!existing){customers=[...customers,{id:customerId,name,phone,email}]}
+const ymd=ymdInTZ(selectedDate,timezone)
+const apptDate=`${ymd}T${selectedTime}`
+const conflict=appointments.some(a=>a.date===apptDate)
+if(conflict){saveErr.textContent="A kiválasztott időpont épp most foglalt lett. Kérjük, válasszon másikat.";saveErr.classList.remove("hidden");return}
+const appointment={id:Date.now()+1,customerId,serviceId:selectedService.id,date:apptDate}
+await putBin(BINS.customers,customers)
+await putBin(BINS.appointments,[...appointments,appointment])
+saveMsg.textContent="Sikeresen mentve"
+saveMsg.classList.remove("hidden")
+document.getElementById("finalSummary").innerHTML=`<div>Kérelme beérkezett.</div><div><strong>${selectedService.name}</strong></div><div>${new Date(`${apptDate}:00`).toLocaleString("hu-HU",{weekday:"short",year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})} (${timezone})</div><div>${Number(selectedService.price).toLocaleString("hu-HU")} Ft • ${selectedService.duration} perc</div><div>Hamarosan kapcsolatba lépünk Önnel: ${phone}${email?` vagy ${email}`:""}.</div>`
+setStep(5)
+}catch(e){saveErr.textContent="A mentés nem sikerült. Ellenőrizze az internetkapcsolatot.";saveErr.classList.remove("hidden")}
+}
+
+document.addEventListener("DOMContentLoaded",()=>bootstrap(false))
+</script>
+</body>
+</html>
